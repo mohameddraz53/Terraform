@@ -1,0 +1,56 @@
+Challenge (Cafe) lab: Creating a VPC Networking Environment for the Café : 
+==========================================================
+AWS MODULE 6 CHALLENGE LAB: VPC FOR THE CAFÉ - STEPS
+==========================================================
+
+PHASE 1: NETWORKING INFRASTRUCTURE (VPC & SUBNETS)
+--------------------------------------------------
+1. Create the VPC:
+   - Name tag: Cafe VPC
+   - IPv4 CIDR block: 10.0.0.0/16
+   
+2. Create Subnets:
+   - Public Subnet: 
+     - AZ: us-east-1a (or your lab region)
+     - CIDR: 10.0.0.0/24
+   - Private Subnet: 
+     - AZ: Same as Public Subnet
+     - CIDR: 10.0.1.0/24
+
+3. Configure Internet Access (Public):
+   - Create an Internet Gateway (IGW) named "Cafe IGW".
+   - Attach "Cafe IGW" to your "Cafe VPC".
+   - Edit the Main Route Table (or create a Public Route Table):
+     - Add Route: Destination 0.0.0.0/0 -> Target: Internet Gateway.
+   - Associate the Public Subnet with this Route Table.
+
+PHASE 2: SECURITY & INSTANCES
+-----------------------------
+4. Create Security Groups:
+   - Bastion SG: Allow SSH (Port 22) from My IP.
+   - Private SG: Allow SSH (Port 22) from the "Bastion SG" only.
+
+5. Launch EC2 Instances:
+   - Bastion Host: Launch in Public Subnet (Enable Public IP).
+   - Private Instance: Launch in Private Subnet (No Public IP).
+
+PHASE 3: CONNECTIVITY (NAT GATEWAY)
+-----------------------------------
+6. Enable Internet for Private Resources:
+   - Create a NAT Gateway in the PUBLIC Subnet.
+   - Allocate an Elastic IP for it.
+   - Create a "Private Route Table".
+   - Add Route: Destination 0.0.0.0/0 -> Target: NAT Gateway.
+   - Associate the Private Subnet with this Private Route Table.
+
+PHASE 4: TESTING & VERIFICATION
+-------------------------------
+7. SSH Passthrough:
+   - Use SSH Agent Forwarding to connect to the Bastion Host.
+   - From the Bastion, SSH into the Private Instance's private IP.
+   - Run 'ping 8.8.8.8' on the private instance to verify NAT Gateway access.
+
+8. Network ACL (Optional Challenge):
+   - Create a Custom ACL for the Private Subnet.
+   - Add rules to allow/deny specific traffic as requested by the lab prompts.
+==========================================================

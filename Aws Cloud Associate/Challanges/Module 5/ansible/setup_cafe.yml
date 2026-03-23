@@ -1,0 +1,34 @@
+- hosts: cafe_servers
+  become: yes
+
+  tasks:
+    - name: Install Apache, MariaDB and PHP
+      yum:
+        name:
+          - httpd
+          - mariadb-server
+          - php
+        state: present
+
+    - name: Start Apache
+      service:
+        name: httpd
+        state: started
+        enabled: yes
+
+    - name: Start MariaDB
+      service:
+        name: mariadb
+        state: started
+        enabled: yes
+
+    - name: Download cafe app
+      get_url:
+        url: https://aws-tc-largeobjects.s3.us-west-2.amazonaws.com/.../cafe.zip
+        dest: /tmp/cafe.zip
+
+    - name: Extract app
+      unarchive:
+        src: /tmp/cafe.zip
+        dest: /var/www/html/
+        remote_src: yes
